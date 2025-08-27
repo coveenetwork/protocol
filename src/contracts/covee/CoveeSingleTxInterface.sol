@@ -15,24 +15,20 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-pragma solidity 0.4.24;
+// SPDX-License-Identifier: AGPL-3.0-or-later
+pragma solidity ^0.8.20;
 
-contract CoveeSingleTxInterface {
-        function startApplicationPeriod(
+interface ICoveeSingleTxInterface {
+    function startApplicationPeriod(
         bytes32 _projectId,
         uint256 _roleCount,
         uint256 _applicationDeadline,
         uint256 _teamFormationDeadline,
         uint256 _projectStartTime,
-        uint256[] _projectStakingAmounts,
+        uint256[] calldata _projectStakingAmounts,
         uint256 _projectReward,
         address _sender
-    ) public;
+    ) external;
 
-    function apply(
-        bytes32 _projectId,
-        uint256 _roleIndex,
-        uint256 _amount,
-        address _sender
-    ) public;
+    function applyForRole(bytes32 _projectId, uint256 _roleIndex, uint256 _amount, address _sender) external;
 }

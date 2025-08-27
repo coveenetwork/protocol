@@ -21,26 +21,22 @@
  * @author Validity Labs AG <info@validitylabs.org>
  * @author Covee Network AG <info@covee.network>
  */
-pragma solidity 0.4.24;
+// SPDX-License-Identifier: AGPL-3.0-or-later
+pragma solidity ^0.8.20;
 
-import 'openzeppelin-solidity/contracts/token/ERC20/CappedToken.sol';
-import 'openzeppelin-solidity/contracts/token/ERC20/StandardBurnableToken.sol';
-import 'openzeppelin-solidity/contracts/math/SafeMath.sol';
-import 'openzeppelin-solidity/contracts/ownership/Ownable.sol';
-import '../covee/CoveeSingleTxInterface.sol';
+import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Capped.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+import "../covee/CoveeSingleTxInterface.sol";
 
-contract CoveeToken is CappedToken, StandardBurnableToken {
-
-    string public name = "Covee Network";
-    string public symbol = "XCV";
-    uint256 public decimals = 18;
-
+contract CoveeToken is ERC20Capped, Ownable {
     /**
      * @dev creates a new CoveeToken
      * @param _cap maximum tokens
      */
-    constructor (uint256 _cap) CappedToken(_cap) public {
+    constructor(uint256 _cap) ERC20("Covee Network", "XCV") ERC20Capped(_cap) {}
 
+    function mint(address to, uint256 amount) public onlyOwner {
+        _mint(to, amount);
     }
 
     /**
@@ -61,9 +57,9 @@ contract CoveeToken is CappedToken, StandardBurnableToken {
         uint256 _applicationDeadline,
         uint256 _teamFormationDeadline,
         uint256 _projectStartTime,
-        uint256[] _projectStakingAmounts,
+        uint256[] calldata _projectStakingAmounts,
         uint256 _projectReward,
-        CoveeSingleTxInterface _covee
+        ICoveeSingleTxInterface _covee
     ) public {
         _covee.startApplicationPeriod(
             _projectId,
@@ -74,12 +70,14 @@ contract CoveeToken is CappedToken, StandardBurnableToken {
             _projectStakingAmounts,
             _projectReward,
             msg.sender
-            );
+        );
         uint256 amount = _projectReward + _projectStakingAmounts[0];
-        transfer(_covee, amount);
+        transfer(address(_covee), amount);
         emit ApplicationStarted(_projectId, msg.sender);
     }
+
     event ApplicationStarted(bytes32 indexed projectId, address indexed initiator);
+
     /**
      * Proxy function to transfer tokens to the Covee smart contract in a single
      * transaction when calling apply()
@@ -88,13 +86,16 @@ contract CoveeToken is CappedToken, StandardBurnableToken {
      * @param _amount The token amount to stake.
      * @param _covee The Covee contract we want to use.
      */
-    function apply(bytes32 _projectId, uint256 _roleIndex, uint256 _amount, CoveeSingleTxInterface _covee)
-    public
-    {
-        _covee.apply(_projectId, _roleIndex, _amount, msg.sender);
-        transfer(_covee, _amount);
+    function applyForRole(
+        bytes32 _projectId,
+        uint256 _roleIndex,
+        uint256 _amount,
+        ICoveeSingleTxInterface _covee
+    ) public {
+        _covee.applyForRole(_projectId, _roleIndex, _amount, msg.sender);
+        transfer(address(_covee), _amount);
         emit AppliedForRole(_projectId, _roleIndex, msg.sender);
     }
-    event AppliedForRole(bytes32 indexed projectId, uint256 _roleIndex, address indexed applicant);
 
+    event AppliedForRole(bytes32 indexed projectId, uint256 _roleIndex, address indexed applicant);
 }

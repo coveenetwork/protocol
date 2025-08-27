@@ -20,7 +20,7 @@
  */
 
 const cnf               = require('./config/networks.json');
-const HDWalletProvider  = require('truffle-hdwallet-provider');
+const HDWalletProvider  = require('@truffle/hdwallet-provider');
 
 require('babel-register');
 require('babel-polyfill');
@@ -50,10 +50,13 @@ module.exports = {
         //     gasPrice: 21
         // }
     },
-    solc: {
-        optimizer: {
-            enabled:    true,
-            runs:       200
+    compilers: {
+        solc: {
+            version: '0.8.20',
+            optimizer: {
+                enabled: true,
+                runs: 200
+            }
         }
     },
     networks: {
