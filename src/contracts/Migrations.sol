@@ -15,7 +15,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-pragma solidity ^0.4.24;
+// SPDX-License-Identifier: AGPL-3.0-or-later
+pragma solidity ^0.8.20;
 
 contract Migrations {
   address public owner;
@@ -27,7 +28,7 @@ contract Migrations {
     }
   }
 
-  constructor() public {
+  constructor() {
     owner = msg.sender;
   }
 
